@@ -34,6 +34,8 @@ The web app is a NodePort on 30080.
 
 Every service sends OTLP/HTTP to `http://otel-collector:4318` (`OTEL_EXPORTER_OTLP_ENDPOINT` in `k8s/config.yaml`). **There is no collector in `k8s/`: you deploy one.** It needs a Service named `otel-collector` in the namespace `fakeco`.
 
+Every service reports the build id of its image as `service.version`: `scripts/build-images.sh` passes the git commit (set `FAKECO_VERSION` to choose another), so each rollout of a new image shows up as a new version.
+
 `concierge-api` reads `HONEYCOMB_CONFIGURATION_KEY` and `HONEYCOMB_API_URL` from the Secret `honeycomb` when it exists, for "View trace" links and deploy markers.
 
 ## The model
