@@ -61,10 +61,12 @@ class _CustomerContext:
 
 
 async def watch_version():
-    """Every process takes the service.version that the last release flag change stored (api.change_marker); none stored yet: the one in config."""
+    """Every process takes the service.version that the last release flag change stored (api.change_marker) on this image build; none stored on this
+    build: the build id in config. A new image therefore reports its own build id, whatever an older build stored."""
     while True:
         try:
-            telemetry.set_version(await db.fetchval("SELECT value #>> '{}' FROM settings WHERE key = 'service_version'", quiet=True) or config.VERSION)
+            telemetry.set_version(await db.fetchval("SELECT value ->> 'version' FROM settings WHERE key = 'service_version' AND value ->> 'build' = %s",
+                                                    config.VERSION, quiet=True) or config.VERSION)
         except Exception:
             log.exception("could not read the service version")
         await asyncio.sleep(3)
